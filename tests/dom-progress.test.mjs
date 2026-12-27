@@ -73,7 +73,7 @@ console.log('\n[A] 阅读页 /book/090/ —— 自动保存');
   const { window, store } = await boot({ page: 'book/090/index.html', url: 'book/090/' });
   const p = store()['090'];
   ok('首次打开即写入进度（第 1 篇）', p && p.s === 0, JSON.stringify(p));
-  ok('记录里带篇名与总篇数', p && p.t === '遵生八笺' && p.n === 1627, `${p?.t} / ${p?.n}`);
+  ok('记录里带篇名与总篇数', p && p.t === '咳呛' && p.n === 67, `${p?.t} / ${p?.n}`);
   ok('正文已渲染（第 1 块）', window.document.querySelectorAll('article.sec').length > 10,
      window.document.querySelectorAll('article.sec').length + ' 篇');
   ok('首次进入不显示续读提示', window.document.getElementById('resume').hidden);
@@ -84,16 +84,16 @@ console.log('\n[B] 已有进度时再次打开 —— 自动续读');
   const { window, store, fetched } = await boot({
     page: 'book/090/index.html',
     url: 'book/090/',
-    progress: { '090': { s: 22, t: '麻腻饼子方', n: 1627, at: Date.now() - 60_000 } },
+    progress: { '090': { s: 22, t: '胁痛（附 脐痛）', n: 67, at: Date.now() - 60_000 } },
   });
   const doc = window.document;
   ok('URL 自动改成 ?s=22', window.location.search === '?s=22', window.location.search);
   ok('续读提示条显示出来', !doc.getElementById('resume').hidden);
-  ok('提示条文案含篇名与位置', /麻腻饼子方/.test(doc.getElementById('resumeText').textContent) &&
-     /第 23 \/ 1627 篇/.test(doc.getElementById('resumeText').textContent),
+  ok('提示条文案含篇名与位置', /胁痛/.test(doc.getElementById('resumeText').textContent) &&
+     /第 23 \/ 67 篇/.test(doc.getElementById('resumeText').textContent),
      doc.getElementById('resumeText').textContent.trim().slice(0, 46));
   ok('目标篇目已渲染且标题正确', !!doc.getElementById('s-22') &&
-     doc.querySelector('#s-22 h2').textContent.includes('麻腻饼子方'),
+     doc.querySelector('#s-22 h2').textContent.includes('胁痛'),
      doc.querySelector('#s-22 h2')?.textContent);
   ok('只加载了目标块（未连带块 0）', fetched.filter((f) => f.startsWith('data/books/090/')).length === 1,
      fetched.filter((f) => f.startsWith('data/books/')).join(','));
@@ -116,24 +116,24 @@ console.log('\n[D] 首页 —— 最近在读 + 卡片进度');
     page: 'index.html',
     url: '',
     progress: {
-      '090': { s: 22, t: '麻腻饼子方', n: 1627, at },
-      '076': { s: 899, t: '白茯苓散', n: 1142, at: at - 1000 },
+      '090': { s: 22, t: '胁痛（附 脐痛）', n: 67, at },
+      '076': { s: 35, t: 'x', n: 46, at: at - 1000 },
     },
   });
   const doc = window.document;
   ok('「最近在读」区块显示', !doc.getElementById('recent').hidden);
   const cards = [...doc.querySelectorAll('.recent-card')];
-  ok('列出 2 本、按时间倒序', cards.length === 2 && cards[0].textContent.includes('遵生八笺'),
+  ok('列出 2 本、按时间倒序', cards.length === 2 && cards[0].textContent.includes('剑慧草堂医案'),
      cards.map((c) => c.querySelector('.rt').textContent).join(' / '));
   ok('最近在读带「读到 X/Y 篇」与相对时间',
-     /读到 麻腻饼子方 · 第 23\/1627 篇/.test(cards[0].textContent) && /3 小时前/.test(cards[0].textContent),
+     /读到 胁痛（附 脐痛） · 第 23\/67 篇/.test(cards[0].textContent) && /3 小时前/.test(cards[0].textContent),
      cards[0].querySelector('.rs').textContent.trim());
   ok('最近在读链接直达那一篇', cards[0].getAttribute('href') === `${BASE}book/090/?s=22`,
      cards[0].getAttribute('href'));
   const badge = doc.querySelector('.card[data-id="090"] .ptext');
-  ok('书目卡片带进度角标', !!badge && /读到 23 \/ 1627 篇 · 1%/.test(badge.textContent), badge?.textContent.trim());
+  ok('书目卡片带进度角标', !!badge && /读到 23 \/ 67 篇 · 34%/.test(badge.textContent), badge?.textContent.trim());
   const bar = doc.querySelector('.card[data-id="076"] .prog i');
-  ok('卡片进度条宽度按比例（900/1142 ≈ 79%）', !!bar && /width:\s*79%/.test(bar.getAttribute('style') || ''),
+  ok('卡片进度条宽度按比例（36/46 ≈ 78%）', !!bar && /width:\s*78%/.test(bar.getAttribute('style') || ''),
      bar?.getAttribute('style'));
   ok('没读过的书不显示角标', !doc.querySelector('.card[data-id="002"] .ptext'));
   ok('清空 localStorage 后不再显示', true);
